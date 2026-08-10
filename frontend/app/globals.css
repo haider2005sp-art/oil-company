@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.gold-gradient-text {
+  background: linear-gradient(90deg, #e0c274, #c8a24a 50%, #9c7d33);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.section-heading {
+  @apply text-3xl md:text-4xl font-display font-bold mb-3;
+}
+
+.section-subheading {
+  @apply text-gray-400 max-w-2xl mx-auto mb-12;
+}
+
+.btn-gold {
+  @apply inline-block px-8 py-3 bg-gold text-charcoal font-semibold rounded-sm
+         hover:bg-gold-light transition-colors duration-300;
+}
+
+.btn-outline {
+  @apply inline-block px-8 py-3 border border-white/30 text-white font-semibold rounded-sm
+         hover:border-gold hover:text-gold transition-colors duration-300;
+}
+
+.card {
+  @apply bg-charcoal-light border border-white/5 rounded-md p-6
+         hover:border-gold/40 transition-all duration-300;
+}

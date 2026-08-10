@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "operations": "Operations",
+    "services": "Services",
+    "projects": "Projects",
+    "technology": "Technology",
+    "sustainability": "Sustainability",
+    "news": "News",
+    "careers": "Careers",
+    "contact": "Contact",
+    "contactBtn": "Contact Us"
+  },
+  "hero": {
+    "title": "Building Energy. Powering the Future.",
+    "subtitle": "An integrated oil & gas company operating across exploration, production, processing, refining and transportation, with decades of expertise and a global presence.",
+    "cta1": "Discover the Company",
+    "cta2": "Our Services",
+    "cta3": "Our Projects"
+  },
+  "overview": {
+    "title": "Company Overview",
+    "text": "[COMPANY NAME] is a leading energy company operating across the full oil value chain from exploration to marketing, with world-class safety and quality standards."
+  },
+  "operations": {
+    "title": "Our Operations",
+    "subtitle": "From the subsurface to the end consumer",
+    "steps": ["Exploration", "Drilling", "Production", "Processing", "Refining", "Storage", "Transportation", "Energy"]
+  },
+  "stats": {
+    "years": "Years of Experience",
+    "projects": "Projects",
+    "capacity": "Production Capacity",
+    "employees": "Employees",
+    "countries": "Countries"
+  },
+  "projects": {
+    "title": "Featured Projects",
+    "viewProject": "View Project"
+  },
+  "services": {
+    "title": "Our Services",
+    "items": [
+      "Oil & Gas Exploration", "Drilling", "Oil Production", "Gas Production",
+      "Refining", "Petrochemicals", "Oil Transportation", "Storage",
+      "Engineering Services", "Maintenance", "Energy Solutions", "Environmental Solutions"
+    ]
+  },
+  "technology": {
+    "title": "Technology & Innovation",
+    "subtitle": "We leverage cutting-edge technology for efficiency and safety",
+    "items": ["Artificial Intelligence", "Smart Monitoring", "Automation", "Data Analytics", "Safety Systems", "Digital Oilfield"]
+  },
+  "sustainability": {
+    "title": "Sustainability",
+    "items": ["Environmental Protection", "Emissions Reduction", "Energy Efficiency", "Water Management", "Recycling", "Social Responsibility"]
+  },
+  "news": {
+    "title": "Latest News",
+    "readMore": "Read More"
+  },
+  "cta": {
+    "title": "Building Energy. Powering the Future.",
+    "button": "Contact Us"
+  },
+  "footer": {
+    "about": "An integrated company in the oil, gas and energy sector.",
+    "quickLinks": "Quick Links",
+    "services": "Services",
+    "contact": "Contact",
+    "rights": "All rights reserved"
+  }
+}

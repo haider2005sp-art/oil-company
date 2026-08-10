@@ -1,0 +1,449 @@
+// ============================================================
+// Oil Company Website - Database Schema
+// Prisma ORM - PostgreSQL
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------
+// USERS & RBAC (Roles / Permissions - Enterprise style)
+// ------------------------------------------------------------
+
+model User {
+  id           String   @id @default(uuid())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  isActive     Boolean  @default(true)
+  avatarUrl    String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  roles        UserRole[]
+  activityLogs ActivityLog[]
+  aiSettingsUpdated AISettings[] @relation("AISettingsUpdatedBy")
+
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique // super_admin, admin, content_manager, project_manager, hr_manager, editor
+  label       String   // Display name
+  description String?
+  isSystem    Boolean  @default(false) // system roles cannot be deleted
+  createdAt   DateTime @default(now())
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  key         String   @unique // e.g. projects.create, news.delete, settings.manage
+  module      String   // e.g. projects, news, users, settings
+  action      String   // create, read, update, delete, manage, publish
+  description String?
+
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String   // e.g. "project.created"
+  module    String   // e.g. "projects"
+  details   String?
+  ipAddress String?
+  device    String?
+  result    String   // success | failed
+  createdAt DateTime @default(now())
+
+  @@map("activity_logs")
+}
+
+// ------------------------------------------------------------
+// COMPANY INFO
+// ------------------------------------------------------------
+
+model CompanyInfo {
+  id            String   @id @default(uuid())
+  nameAr        String
+  nameEn        String
+  logoUrl       String?
+  faviconUrl    String?
+  descriptionAr String?
+  descriptionEn String?
+  visionAr      String?
+  visionEn      String?
+  missionAr     String?
+  missionEn     String?
+  valuesAr      String?
+  valuesEn      String?
+  historyAr     String?
+  historyEn     String?
+  ceoMessageAr  String?
+  ceoMessageEn  String?
+  updatedAt     DateTime @updatedAt
+
+  @@map("company_info")
+}
+
+model Statistic {
+  id        String   @id @default(uuid())
+  key       String   @unique // years_experience, projects, production_capacity, employees, countries
+  labelAr   String
+  labelEn   String
+  value     Int
+  suffix    String?  // "+", "%", ...
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("statistics")
+}
+
+model Leader {
+  id        String  @id @default(uuid())
+  nameAr    String
+  nameEn    String
+  titleAr   String
+  titleEn   String
+  photoUrl  String?
+  bioAr     String?
+  bioEn     String?
+  order     Int     @default(0)
+
+  @@map("leadership")
+}
+
+// ------------------------------------------------------------
+// LOCATIONS
+// ------------------------------------------------------------
+
+model Location {
+  id        String   @id @default(uuid())
+  nameAr    String
+  nameEn    String
+  country   String
+  city      String
+  address   String?
+  latitude  Float?
+  longitude Float?
+  phone     String?
+  email     String?
+  workingHours String?
+  createdAt DateTime @default(now())
+
+  @@map("locations")
+}
+
+// ------------------------------------------------------------
+// SERVICES
+// ------------------------------------------------------------
+
+model Service {
+  id            String   @id @default(uuid())
+  nameAr        String
+  nameEn        String
+  descriptionAr String?
+  descriptionEn String?
+  imageUrl      String?
+  icon          String?
+  isPublished   Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("services")
+}
+
+// ------------------------------------------------------------
+// PROJECTS
+// ------------------------------------------------------------
+
+enum ProjectStatus {
+  PLANNING
+  UNDER_DEVELOPMENT
+  ACTIVE
+  COMPLETED
+  SUSPENDED
+}
+
+model Project {
+  id             String        @id @default(uuid())
+  nameAr         String
+  nameEn         String
+  descriptionAr  String?
+  descriptionEn  String?
+  detailsAr      String?
+  detailsEn      String?
+  category       String?
+  country        String?
+  location       String?
+  status         ProjectStatus @default(PLANNING)
+  completionPct  Int           @default(0)
+  startDate      DateTime?
+  endDate        DateTime?
+  budget         Float?
+  mainImageUrl   String?
+  technologies   String?
+  managerId      String?
+  isPublished    Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  images         ProjectImage[]
+
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String  @id @default(uuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String?
+  order     Int     @default(0)
+
+  @@map("project_images")
+}
+
+// ------------------------------------------------------------
+// NEWS
+// ------------------------------------------------------------
+
+model News {
+  id              String    @id @default(uuid())
+  titleAr         String
+  titleEn         String
+  descriptionAr   String?
+  descriptionEn   String?
+  contentAr       String?
+  contentEn       String?
+  imageUrl        String?
+  author          String?
+  category        String?
+  tags            String?
+  seoTitle        String?
+  seoDescription  String?
+  isPublished     Boolean   @default(false)
+  publishAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("news")
+}
+
+// ------------------------------------------------------------
+// CAREERS
+// ------------------------------------------------------------
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum ApplicationStatus {
+  NEW
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  ACCEPTED
+  REJECTED
+}
+
+model Job {
+  id               String         @id @default(uuid())
+  titleAr          String
+  titleEn          String
+  department       String?
+  location         String?
+  employmentType   EmploymentType @default(FULL_TIME)
+  descriptionAr    String?
+  descriptionEn    String?
+  requirementsAr   String?
+  requirementsEn   String?
+  responsibilities String?
+  experience       String?
+  education        String?
+  deadline         DateTime?
+  isPublished      Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  applications     JobApplication[]
+
+  @@map("jobs")
+}
+
+model JobApplication {
+  id            String            @id @default(uuid())
+  jobId         String
+  job           Job               @relation(fields: [jobId], references: [id])
+  fullName      String
+  email         String
+  phone         String?
+  cvUrl         String?
+  coverLetter   String?
+  status        ApplicationStatus @default(NEW)
+  internalNotes String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@map("job_applications")
+}
+
+// ------------------------------------------------------------
+// CONTACT
+// ------------------------------------------------------------
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+  CLOSED
+}
+
+model ContactMessage {
+  id        String        @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@map("contact_messages")
+}
+
+model SocialLink {
+  id       String @id @default(uuid())
+  platform String // linkedin, facebook, x, youtube, instagram
+  url      String
+  order    Int    @default(0)
+
+  @@map("social_links")
+}
+
+// ------------------------------------------------------------
+// MEDIA LIBRARY
+// ------------------------------------------------------------
+
+model MediaFile {
+  id         String   @id @default(uuid())
+  fileName   String
+  url        String
+  fileType   String   // image, pdf
+  sizeBytes  Int
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+
+  @@map("media_files")
+}
+
+// ------------------------------------------------------------
+// SITE SETTINGS / SEO
+// ------------------------------------------------------------
+
+model SiteSettings {
+  id                 String   @id @default(uuid())
+  siteTitle          String?
+  metaDescription    String?
+  keywords           String?
+  ogImageUrl         String?
+  defaultLanguage    String   @default("ar")
+  maintenanceMode    Boolean  @default(false)
+  timezone           String   @default("Asia/Baghdad")
+  dateFormat         String   @default("DD/MM/YYYY")
+  updatedAt          DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+// ------------------------------------------------------------
+// AI INTEGRATION (Predictive Maintenance / Anomaly Detection)
+// ------------------------------------------------------------
+
+model AISettings {
+  id              String   @id @default(uuid())
+  provider        String   @default("anthropic") // anthropic (extensible)
+  apiKeyEncrypted String   // NEVER exposed to frontend - encrypted at rest
+  model           String   @default("claude-sonnet-4-6")
+  isEnabled       Boolean  @default(false)
+  alertThreshold  Int      @default(70) // risk score 0-100 that triggers an alert
+  updatedById     String?
+  updatedBy       User?    @relation("AISettingsUpdatedBy", fields: [updatedById], references: [id])
+  updatedAt       DateTime @updatedAt
+
+  @@map("ai_settings")
+}
+
+// Raw sensor / operational readings coming from equipment (manual entry, CSV import, or future IoT integration)
+model EquipmentReading {
+  id            String   @id @default(uuid())
+  equipmentId   String
+  equipmentName String
+  facility      String?
+  temperature   Float?
+  pressure      Float?
+  vibration     Float?
+  flowRate      Float?
+  extraData     String?  // JSON string for any additional custom metrics
+  recordedAt    DateTime @default(now())
+
+  @@map("equipment_readings")
+}
+
+// Result of AI analysis on a batch/window of readings for a piece of equipment
+model MaintenanceAlert {
+  id            String   @id @default(uuid())
+  equipmentId   String
+  equipmentName String
+  facility      String?
+  riskScore     Int      // 0-100, higher = more likely to fail soon
+  severity      String   // low | medium | high | critical
+  summaryAr     String
+  summaryEn     String
+  recommendationAr String?
+  recommendationEn String?
+  status        String   @default("open") // open | acknowledged | resolved
+  createdAt     DateTime @default(now())
+
+  @@map("maintenance_alerts")
+}
